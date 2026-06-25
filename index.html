@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>NovaMind AI — Powered by Amazon Bedrock created by Roshan Waghmare</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f7f7f8;
+      --bg-tertiary: #efefef;
+      --text-primary: #111;
+      --text-secondary: #555;
+      --text-tertiary: #999;
+      --border: rgba(0,0,0,0.1);
+      --border-md: rgba(0,0,0,0.15);
+      --accent: #534AB7;
+      --accent-light: #EEEDFE;
+      --accent-mid: #AFA9EC;
+      --teal-bg: #E1F5EE;
+      --teal-fg: #0F6E56;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1a1a1c;
+        --bg-secondary: #242426;
+        --bg-tertiary: #2e2e31;
+        --text-primary: #f0f0f0;
+        --text-secondary: #aaa;
+        --text-tertiary: #666;
+        --border: rgba(255,255,255,0.08);
+        --border-md: rgba(255,255,255,0.14);
+        --accent-light: #2e2b5e;
+        --teal-bg: #0a2e22;
+        --teal-fg: #5DCAA5;
+      }
+    }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      display: flex;
+      height: 100vh;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .shell {
+      display: flex;
+      width: 100%;
+      max-width: 1100px;
+      height: 90vh;
+      max-height: 760px;
+      background: var(--bg-primary);
+      border-radius: var(--radius-lg);
+      border: 0.5px solid var(--border);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.08);
+    }
+
+    /* ── Sidebar ── */
+    .sidebar {
+      width: 240px;
+      flex-shrink: 0;
+      background: var(--bg-secondary);
+      border-right: 0.5px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sidebar-header {
+      padding: 20px 16px 12px;
+      border-bottom: 0.5px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+
+    .brand-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .new-chat {
+      margin: 10px 12px;
+      padding: 8px 12px;
+      background: var(--bg-primary);
+      border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      width: calc(100% - 24px);
+      transition: background 0.15s;
+    }
+    .new-chat:hover { background: var(--bg-tertiary); }
+
+    .chat-section-label {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-tertiary);
+      letter-spacing: 0.05em;
+      padding: 10px 16px 4px;
+      text-transform: uppercase;
+    }
+
+    .chat-list { flex: 1; overflow-y: auto; padding: 4px 8px 12px; }
+
+    .chat-item {
+      padding: 8px 10px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.15s, color 0.15s;
+    }
+    .chat-item:hover { background: var(--bg-tertiary); color: var(--text-primary); }
+    .chat-item.active {
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      border: 0.5px solid var(--border);
+    }
+
+    /* ── Main ── */
+    .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+
+    .topbar {
+      height: 52px;
+      border-bottom: 0.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+
+    .topbar-title { font-size: 14px; font-weight: 500; color: var(--text-primary); }
+
+    .model-pill {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .topbar-actions { display: flex; gap: 6px; }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border);
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: var(--text-secondary);
+      font-size: 16px;
+      transition: background 0.15s;
+    }
+    .icon-btn:hover { background: var(--bg-secondary); color: var(--text-primary); }
+
+    /* ── Messages ── */
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 28px 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 22px;
+      scroll-behavior: smooth;
+    }
+
+    .msg-row { display: flex; gap: 10px; align-items: flex-start; }
+    .msg-row.user { flex-direction: row-reverse; }
+
+    .avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+    .avatar.ai { background: var(--accent-light); color: var(--accent); }
+    .avatar.user { background: var(--teal-bg); color: var(--teal-fg); }
+
+    .bubble-wrap { display: flex; flex-direction: column; max-width: 72%; }
+    .msg-row.user .bubble-wrap { align-items: flex-end; }
+
+    .bubble {
+      padding: 11px 15px;
+      border-radius: 16px;
+      font-size: 14px;
+      line-height: 1.65;
+      color: var(--text-primary);
+    }
+
+    .bubble.ai {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .bubble.user {
+      background: var(--accent);
+      color: #fff;
+      border-top-right-radius: 4px;
+    }
+
+    .bubble-meta {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      margin-top: 5px;
+      padding: 0 4px;
+    }
+
+    /* Suggestion chips */
+    .chips { display: flex; gap: 7px; flex-wrap: wrap; padding-left: 38px; }
+
+    .chip {
+      padding: 6px 11px;
+      border-radius: 20px;
+      border: 0.5px solid var(--border-md);
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.15s, color 0.15s;
+    }
+    .chip:hover { background: var(--accent-light); color: var(--accent); border-color: var(--accent-mid); }
+
+    /* Typing indicator */
+    .typing { display: flex; gap: 5px; align-items: center; padding: 12px 15px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent-mid); animation: bounce 1.2s infinite ease-in-out; }
+    .dot:nth-child(2) { animation-delay: 0.18s; }
+    .dot:nth-child(3) { animation-delay: 0.36s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-7px)} }
+
+    /* ── Input ── */
+    .input-area { padding: 14px 20px 18px; border-top: 0.5px solid var(--border); flex-shrink: 0; }
+
+    .input-box {
+      background: var(--bg-secondary);
+      border: 0.5px solid var(--border-md);
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      padding: 10px 12px;
+      transition: border-color 0.15s;
+    }
+    .input-box:focus-within { border-color: var(--accent-mid); }
+
+    .attach-btn {
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-tertiary);
+      font-size: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-bottom: 2px;
+      transition: color 0.15s;
+    }
+    .attach-btn:hover { color: var(--text-secondary); }
+
+    #userInput {
+      flex: 1;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      font-family: var(--font);
+      color: var(--text-primary);
+      resize: none;
+      max-height: 140px;
+      min-height: 22px;
+      line-height: 1.55;
+      overflow-y: auto;
+    }
+    #userInput::placeholder { color: var(--text-tertiary); }
+
+    .send-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--accent);
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: #fff;
+      font-size: 16px;
+      flex-shrink: 0;
+      transition: opacity 0.15s, transform 0.1s;
+    }
+    .send-btn:hover { opacity: 0.88; }
+    .send-btn:active { transform: scale(0.95); }
+    .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .input-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 7px 4px 0;
+    }
+
+    .input-hint {
+      font-size: 11px;
+      color: var(--text-tertiary);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 5px; }
+    ::-webkit-scrollbar-thumb { background: var(--border-md); border-radius: 10px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+  </style>
+</head>
+<body>
+
+<div class="shell">
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <div class="brand-icon"><i class="ti ti-robot"></i></div>
+        NovaMind AI
+      </div>
+    </div>
+    <button class="new-chat" onclick="startNewChat()">
+      <i class="ti ti-plus" style="font-size:14px"></i> New chat
+    </button>
+    <div class="chat-list">
+      <div class="chat-section-label">Today</div>
+      <div class="chat-item active">Getting started</div>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-left">
+        <span class="topbar-title">New conversation</span>
+        <div class="model-pill">
+          <i class="ti ti-sparkles" style="font-size:11px"></i> Bedrock Pro
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button class="icon-btn" title="Clear chat" onclick="clearChat()"><i class="ti ti-trash"></i></button>
+        <button class="icon-btn" title="Share"><i class="ti ti-share"></i></button>
+      </div>
+    </div>
+
+    <div class="messages" id="chatBox">
+      <!-- Welcome message -->
+      <div class="msg-row" id="welcome-row">
+        <div class="avatar ai"><i class="ti ti-robot" style="font-size:13px"></i></div>
+        <div class="bubble-wrap">
+          <div class="bubble ai">
+            Hello! I'm your AI assistant powered by Amazon Bedrock created by Roshan Waghmare . I can help you analyze documents, answer questions, write code, or have a conversation. What would you like to do today?
+          </div>
+          <div class="bubble-meta">Just now</div>
+        </div>
+      </div>
+
+      <!-- Suggestion chips -->
+      <div class="chips" id="chips-row">
+        <div class="chip" onclick="sendChip('Summarize a document')">
+          <i class="ti ti-file-text" style="font-size:12px"></i> Summarize a document
+        </div>
+        <div class="chip" onclick="sendChip('Write some code')">
+          <i class="ti ti-code" style="font-size:12px"></i> Write some code
+        </div>
+        <div class="chip" onclick="sendChip('Analyze data')">
+          <i class="ti ti-chart-bar" style="font-size:12px"></i> Analyze data
+        </div>
+        <div class="chip" onclick="sendChip('Draft an email')">
+          <i class="ti ti-mail" style="font-size:12px"></i> Draft an email
+        </div>
+      </div>
+    </div>
+
+    <div class="input-area">
+      <div class="input-box">
+        <div class="attach-btn" title="Attach file">
+          <i class="ti ti-paperclip"></i>
+        </div>
+        <textarea
+          id="userInput"
+          rows="1"
+          placeholder="Ask anything…"
+          aria-label="Chat message input"
+          onkeydown="handleKey(event)"
+          oninput="autoResize(this)"
+        ></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()" title="Send message" aria-label="Send">
+          <i class="ti ti-arrow-up"></i>
+        </button>
+      </div>
+      <div class="input-footer">
+        <span class="input-hint">Shift + Enter for new line</span>
+        <span class="input-hint">
+          <i class="ti ti-shield-check" style="font-size:12px"></i> End-to-end encrypted
+        </span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  let history = [];
+  let isLoading = false;
+
+  function autoResize(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.min(el.scrollHeight, 140) + 'px';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function sendChip(text) {
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+
+  function startNewChat() {
+    clearChat();
+  }
+
+  function clearChat() {
+    history = [];
+    const box = document.getElementById('chatBox');
+    box.innerHTML = '';
+    addWelcome();
+  }
+
+  function addWelcome() {
+    const box = document.getElementById('chatBox');
+    box.innerHTML = `
+      <div class="msg-row">
+        <div class="avatar ai"><i class="ti ti-robot" style="font-size:13px"></i></div>
+        <div class="bubble-wrap">
+          <div class="bubble ai">Hello! I'm your AI assistant powered by Amazon Bedrock created by Roshan Waghmare. I can help you analyze documents, answer questions, write code, or have a conversation. What would you like to do today?</div>
+          <div class="bubble-meta">Just now</div>
+        </div>
+      </div>
+      <div class="chips" id="chips-row">
+        <div class="chip" onclick="sendChip('Summarize a document')"><i class="ti ti-file-text" style="font-size:12px"></i> Summarize a document</div>
+        <div class="chip" onclick="sendChip('Write some code')"><i class="ti ti-code" style="font-size:12px"></i> Write some code</div>
+        <div class="chip" onclick="sendChip('Analyze data')"><i class="ti ti-chart-bar" style="font-size:12px"></i> Analyze data</div>
+        <div class="chip" onclick="sendChip('Draft an email')"><i class="ti ti-mail" style="font-size:12px"></i> Draft an email</div>
+      </div>
+    `;
+  }
+
+  function getTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function addMessage(text, sender) {
+    const chips = document.getElementById('chips-row');
+    if (chips) chips.remove();
+
+    const box = document.getElementById('chatBox');
+    const row = document.createElement('div');
+    row.classList.add('msg-row', sender);
+
+    const initial = sender === 'user' ? 'YO' : '';
+    const avatarHTML = sender === 'user'
+      ? `<div class="avatar user">${initial}</div>`
+      : `<div class="avatar ai"><i class="ti ti-robot" style="font-size:13px"></i></div>`;
+
+    row.innerHTML = `
+      ${avatarHTML}
+      <div class="bubble-wrap">
+        <div class="bubble ${sender}">${text}</div>
+        <div class="bubble-meta">${getTime()}</div>
+      </div>
+    `;
+    box.appendChild(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return row;
+  }
+
+  function addTyping() {
+    const box = document.getElementById('chatBox');
+    const row = document.createElement('div');
+    row.classList.add('msg-row');
+    row.id = 'typing-indicator';
+    row.innerHTML = `
+      <div class="avatar ai"><i class="ti ti-robot" style="font-size:13px"></i></div>
+      <div class="bubble-wrap">
+        <div class="bubble ai"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>
+      </div>
+    `;
+    box.appendChild(row);
+    row.scrollIntoView({ behavior: 'smooth', block: 'end' });
+    return row;
+  }
+
+  function removeTyping() {
+    const t = document.getElementById('typing-indicator');
+    if (t) t.remove();
+  }
+
+  async function sendMessage() {
+    if (isLoading) return;
+    const input = document.getElementById('userInput');
+    const message = input.value.trim();
+    if (!message) return;
+
+    isLoading = true;
+    document.getElementById('sendBtn').disabled = true;
+
+    addMessage(message, 'user');
+    input.value = '';
+    input.style.height = 'auto';
+    addTyping();
+
+    try {
+      const response = await fetch('https://9809809890.execute-api.us-east-1.amazonaws.com/dev/dev', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, history })
+      });
+      const data = await response.json();
+      const botReply = data.response || 'Sorry, I didn\'t get a response.';
+      removeTyping();
+      addMessage(botReply, 'ai');
+      history.push({ user: message, assistant: botReply });
+    } catch (err) {
+      removeTyping();
+      addMessage('Connection error. Please check your API endpoint and try again.', 'ai');
+    }
+
+    isLoading = false;
+    document.getElementById('sendBtn').disabled = false;
+    input.focus();
+  }
+</script>
+</body>
+</html>
